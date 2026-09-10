@@ -1,0 +1,29 @@
+{
+  "proposed": [],
+  "approved": [
+    {
+      "id": "2077784077604692440",
+      "title": "Gemma 270M + LoRA + int4 on-device fine-tune stack",
+      "url": "https://x.com/h100envy/status/2077784077604692440",
+      "date": "2026-09-09",
+      "tech": "Gemma 270M / LoRA fine-tune",
+      "slug": "gemma-270m-lab",
+      "filter": "python+ai",
+      "status": "approved",
+      "approved_at": "2026-09-10"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "2066137075775361516",
+      "title": "Headroom (headroom-ai) — LLM context compression proxy",
+      "url": "https://x.com/PrajwalTomar_/status/2066137075775361516",
+      "date": "2026-09-09",
+      "tech": "Headroom",
+      "slug": "headroom-lab",
+      "status": "skipped",
+      "skipped_at": "2026-09-09"
+    }
+  ],
+  "note": "Sticky monorepo tracking for X-bookmark tech demos."
+}
