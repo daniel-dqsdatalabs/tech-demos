@@ -1,0 +1,89 @@
+{
+  "labels": [
+    {
+      "id": "contrato_bancario",
+      "name": "Contrato Bancário",
+      "keywords": ["contrato", "mutuo", "financiamento", "credito", "taxa de juros", "parcela", "banco", "clausula", "garantia", "cet"]
+    },
+    {
+      "id": "certidao",
+      "name": "Certidão",
+      "keywords": ["certidao", "certifico", "cartorio", "registro civil", "nascimento", "casamento", "obito", "negativa", "fe publica", "selo digital"]
+    },
+    {
+      "id": "acao_judicial",
+      "name": "Ação Judicial",
+      "keywords": ["processo", "vara", "tribunal", "autor", "reu", "peticao inicial", "sentenca", "juiz", "comarca", "mandado"]
+    },
+    {
+      "id": "extrato_bancario",
+      "name": "Extrato Bancário",
+      "keywords": ["extrato", "saldo", "lancamento", "debito", "credito", "conta corrente", "poupanca", "pix", "ted", "periodo"]
+    },
+    {
+      "id": "procuracao",
+      "name": "Procuração",
+      "keywords": ["procuracao", "outorgante", "outorgado", "poderes", "mandato", "representacao", "firma", "reconhecimento", "substabelecer"]
+    },
+    {
+      "id": "nota_fiscal",
+      "name": "Nota Fiscal",
+      "keywords": ["nota fiscal", "nf-e", "cnpj", "icms", "emitente", "destinatario", "danfe", "chave de acesso", "valor total", "cfop"]
+    },
+    {
+      "id": "comprovante_pagamento",
+      "name": "Comprovante de Pagamento",
+      "keywords": ["comprovante", "pagamento", "recibo", "transacao", "autenticacao", "codigo", "beneficiario", "valor pago", "data hora", "confirmado"]
+    }
+  ],
+  "samples": [
+    {
+      "label": "contrato_bancario",
+      "text": "CONTRATO DE MÚTUO E FINANCIAMENTO\n\nPelo presente instrumento particular, o BANCO EXEMPLO S.A., inscrito no CNPJ 00.000.000/0001-00, concede ao mutuário crédito no valor de R$ 150.000,00, com taxa de juros de 1,29% a.m. e CET de 16,8% a.a. O pagamento será efetuado em 48 parcelas mensais. Cláusula 5ª: O devedor constitui garantia fiduciária sobre o imóvel descrito no Anexo I."
+    },
+    {
+      "label": "certidao",
+      "text": "CERTIDÃO DE NASCIMENTO\n\nCertifico, a pedido da parte interessada, que consta no Livro A-42, Folha 118, do Registro Civil das Pessoas Naturais deste Cartório, o assento de nascimento de MARIA SILVA, filha de João Silva e Ana Silva, nascida em 15/03/1990, em São Paulo/SP. Selo digital TJSP nº ABC123. Nada mais consta. São Paulo, 10 de setembro de 2025."
+    },
+    {
+      "label": "acao_judicial",
+      "text": "EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA 3ª VARA CÍVEL DA COMARCA DE CURITIBA/PR\n\nJOÃO DA SILVA, brasileiro, solteiro, vem propor AÇÃO DE COBRANÇA em face de EMPRESA XYZ LTDA, partes qualificadas nos autos. DOS FATOS: O autor firmou contrato de prestação de serviços não honrado pelo réu. Requer a citação do réu e condenação ao pagamento de R$ 25.000,00."
+    },
+    {
+      "label": "extrato_bancario",
+      "text": "EXTRATO DE CONTA CORRENTE — PERÍODO: 01/08/2025 a 31/08/2025\n\nConta: 12345-6 | Agência: 0001\n\nSaldo anterior: R$ 3.450,00\n05/08 PIX RECEBIDO — R$ 800,00\n12/08 TED ENVIADA — R$ 1.200,00\n20/08 DÉBITO AUTOMÁTICO — R$ 189,90\nSaldo final: R$ 2.860,10\n\nLançamentos sujeitos a confirmação."
+    },
+    {
+      "label": "procuracao",
+      "text": "PROCURAÇÃO AD JUDICIA ET EXTRA\n\nOUTORGANTE: Carlos Mendes, brasileiro, casado, CPF 000.000.000-00.\nOUTORGADO: Dra. Fernanda Lima, advogada, OAB/SP 123.456.\n\nPoderes para representar o outorgante perante quaisquer repartições públicas, firmar acordos, receber e dar quitação, substabelecer com ou sem reserva de iguais poderes.\n\nSão Paulo, 5 de junho de 2025."
+    },
+    {
+      "label": "nota_fiscal",
+      "text": "DANFE — DOCUMENTO AUXILIAR DA NOTA FISCAL ELETRÔNICA\n\nChave de Acesso: 3525 0900 0000 0000 0012 5500 1000 0000 0012 3456 7890\nEmitente: COMÉRCIO ABC LTDA — CNPJ 12.345.678/0001-90\nDestinatário: CLIENTE EXEMPLO — CPF 987.654.321-00\nCFOP: 5102 | ICMS: R$ 45,00\nValor Total da Nota: R$ 1.250,00"
+    },
+    {
+      "label": "comprovante_pagamento",
+      "text": "COMPROVANTE DE PAGAMENTO — PIX\n\nTransação confirmada\nData/Hora: 12/09/2025 14:32:18\nValor pago: R$ 350,00\nBeneficiário: CONDOMÍNIO RESIDENCIAL PARQUE\nPagador: Ana Paula Souza\nAutenticação: E1234567890ABCDEF\n\nOperação realizada com sucesso."
+    },
+    {
+      "label": "contrato_bancario",
+      "text": "CÉDULA DE CRÉDITO BANCÁRIO — CCB nº 2025/8841\n\nCredor: Banco Nacional S.A. | Devedor: Pedro Alves\nValor do crédito: R$ 45.000,00 | Prazo: 36 meses\nTaxa prefixada: 1,85% a.m. | IOF incluso\nO não pagamento de qualquer parcela implicará vencimento antecipado da dívida."
+    },
+    {
+      "label": "certidao",
+      "text": "CERTIDÃO NEGATIVA DE DÉBITOS TRIBUTÁRIOS\n\nCertifico que, até a presente data, não constam débitos inscritos em Dívida Ativa da União em nome de EMPRESA MODELO LTDA, CNPJ 98.765.432/0001-10. Validade: 180 dias. Código de controle: CND-2025-998877."
+    },
+    {
+      "label": "acao_judicial",
+      "text": "MANDADO DE CITAÇÃO\n\nProcesso nº 0001234-56.2025.8.26.0100\nComarca: São Paulo | Vara: 12ª Vara Cível\n\nCite-se o réu para, no prazo de 15 dias, apresentar contestação à ação de indenização por danos morais, sob pena de revelia."
+    },
+    {
+      "label": "extrato_bancario",
+      "text": "EXTRATO CONSOLIDADO — CONTA POUPANÇA\n\nAgência 4521 | Conta 98765-4\nPeríodo: Jul/2025\nRendimento líquido: R$ 12,34\nSaque ATM 18/07: R$ 200,00\nDepósito 25/07: R$ 1.000,00\nSaldo disponível: R$ 5.678,90"
+    },
+    {
+      "label": "nota_fiscal",
+      "text": "NOTA FISCAL DE SERVIÇO ELETRÔNICA — NFS-e\n\nPrestador: CONSULTORIA BETA LTDA\nTomador: INDÚSTRIA GAMA S.A.\nDiscriminação: Assessoria contábil mensal — R$ 2.800,00\nISS retido: R$ 56,00 | Valor líquido: R$ 2.744,00"
+    }
+  ]
+}
