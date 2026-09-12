@@ -2,52 +2,46 @@
 
 ## Goal
 
-Single-user demo that simulates fine-tuning `google/gemma-3-270m` to classify Brazilian Portuguese (pt-BR) legal/financial document text into domain labels, with an honest **DEMO MODE** classifier when full Gemma training is infeasible on CPU.
+Single-user **Python** demo that simulates fine-tuning [google/gemma-3-270m](https://huggingface.co/google/gemma-3-270m) to classify Brazilian Portuguese (pt-BR) legal/financial document text, with an honest **DEMO MODE** sklearn adapter when full Gemma + PEFT is infeasible on CPU.
 
 ## Single-user MVP
 
 **In scope**
-- Upload or paste pt-BR document text; optional lightweight client-side PDF text extraction
-- Display label set and LoRA/fine-tune config (rank, epochs, learning rate, steps)
-- Run classification in demo mode via keyword + TF-IDF heuristic adapter (clearly labeled)
-- Show predicted label, confidence, and before/after fine-tune metrics on a toy eval set
-- Offline synthetic pt-BR dataset JSON with 6+ document types and sample snippets
+- Paste or upload pt-BR document text; PDF text extraction via `pypdf`
+- Gradio UI with label set and LoRA config (rank, epochs, learning rate, batch size)
+- Classify in demo mode: baseline keyword scorer → simulated LoRA fine-tune (sklearn TF-IDF + logistic regression)
+- Predicted label, confidence, before/after toy eval accuracy
+- Offline synthetic pt-BR dataset JSON (7 labels, 12 snippets)
 
 **Out of scope**
-- Multi-GPU real Gemma training, production OCR, auth, multi-user, payments
+- Multi-GPU real Gemma train, production OCR, auth, multi-user, payments
 
 ## Outcome-oriented tasks
 
-1. **Scaffold** — Vite + React + TypeScript + Tailwind + shadcn/ui; `bunfig.toml` with `minimumReleaseAge = 259200`
-2. **Dataset** — `data/pt-br-docs.json` with labeled snippets for Contrato Bancário, Certidão, Ação Judicial, Extrato Bancário, Procuração, Nota Fiscal
-3. **Classifier engine** — Demo adapter: trainable keyword weights + TF-IDF scoring; simulated LoRA fine-tune loop updating weights
-4. **UI slices**
-   - Input panel: paste text, upload `.txt`, optional PDF extract
-   - Config panel: LoRA rank, epochs, LR, batch size
-   - Action: classify (before tune) and fine-tune + re-classify (after tune)
-   - Results: label, confidence bar, before/after accuracy on toy eval set
-5. **Polish** — DEMO MODE banner, responsive minimalist layout, README
+1. **Scaffold** — `pyproject.toml`, `gemma_lab/` package, Gradio entrypoint `app.py`
+2. **Dataset** — `data/pt-br-docs.json` with Contrato Bancário, Certidão, Ação Judicial, Extrato Bancário, Procuração, Nota Fiscal, Comprovante de Pagamento
+3. **Classifier** — `DemoGemmaClassifier`: keyword baseline + sklearn pipeline after simulated fine-tune
+4. **UI** — paste/upload PDF, sample picker, classify, fine-tune, metrics panel
+5. **Docs** — README with pip install + run; DEMO MODE banner in UI
 
-## Stack (one-line rationale each)
+## Stack
 
 | Piece | Choice | Why |
 |-------|--------|-----|
-| Runtime | Bun | Monorepo standard |
-| UI | Vite + React | Fast dev, self-contained |
-| Components | shadcn/ui | Minimalist, copy-paste components |
-| Styling | Tailwind CSS | shadcn default |
-| Classifier | Heuristic + TF-IDF stub | Runs on CPU offline; honest demo label |
-| PDF | pdfjs-dist (lazy) | Lightweight client-side text extract |
+| Runtime | Python 3.11+ | Owner requirement; ML ecosystem |
+| UI | Gradio | Python-native, fast demo UI |
+| ML | scikit-learn | CPU-friendly TF-IDF + logistic regression |
+| PDF | pypdf | Lightweight text extraction |
+| Packaging | pip + pyproject.toml | Simple, universal install path |
 
 ## Deferred
 
-- Real Hugging Face Gemma-3-270m inference (requires GPU + gated model access)
-- Python sidecar train script (stub sufficient for MVP)
-- Persistent model checkpoints / IndexedDB storage
-- Real OCR for scanned PDFs
+- Real `transformers` + `peft` LoRA on Gemma-3-270m (GPU + gated model)
+- pdfplumber fallback for complex layouts
+- Persistent checkpoints / model registry
 
 ## Success criteria
 
-- `bun install && bun run dev` works from `apps/gemma-270m-lab/`
+- `pip install -e . && python app.py` works from `apps/gemma-270m-lab/`
 - User can paste/upload text, configure LoRA params, run fine-tune simulation, see before/after metrics
-- PR includes screenshot + video of running UI
+- PR includes screenshot + video of running Python UI
