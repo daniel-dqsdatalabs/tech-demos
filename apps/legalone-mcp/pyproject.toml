@@ -1,0 +1,31 @@
+[project]
+name = "legalone-mcp"
+version = "0.1.0"
+description = "FastMCP server for Thomson Reuters Legal One via Playwright (web UI)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp>=2.0.0",
+    "playwright>=1.49.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+]
+
+[project.scripts]
+legalone-mcp = "legalone_mcp.server:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["legalone*", "legalone_mcp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
