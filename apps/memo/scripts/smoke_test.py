@@ -1,43 +1,42 @@
 #!/usr/bin/env python3
-"""Smoke test: load samples → synthesize → train memory → executive query."""
+"""Non-GPU smoke: corpus export, vendored prompts, cached reflection schema."""
 
 from __future__ import annotations
 
-import os
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT))
 
-# Fast, deterministic path for CI / CPU VMs
-os.environ.setdefault("MEMO_DEMO_MODE", "1")
-
+from memo_lab.config import CACHED_REFLECTION_PATH
+from memo_lab.corpus_jsonl import export_nqa_jsonl
 from memo_lab.config import DEFAULT_DATA_DIR
 from memo_lab.documents import load_sample_corpus
-from memo_lab.executive import MeMoExecutive
-from memo_lab.memory import MemoryModel
-from memo_lab.synthesis import build_reflection_dataset
+from memo_lab.upstream import assert_vendor_present, prime_upstream_import_paths
 
 
 def main() -> None:
-    documents = load_sample_corpus(DEFAULT_DATA_DIR)
-    pairs = build_reflection_dataset(documents)
-    assert len(pairs) >= 5, f"Expected reflection pairs, got {len(pairs)}"
+    assert_vendor_present()
+    prime_upstream_import_paths()
+    from general_eval_prompt_utils import generate_grounding_subquestions
 
-    memory = MemoryModel(demo_mode=True)
-    memory.train(pairs)
-    assert memory.trained
+    docs = load_sample_corpus(DEFAULT_DATA_DIR)
+    corpus = Path("/tmp/memo_smoke_corpus.jsonl")
+    qns = Path("/tmp/memo_smoke_qns.jsonl")
+    export_nqa_jsonl(docs, corpus, qns)
+    assert corpus.exists() and qns.exists()
 
-    executive = MeMoExecutive(memory)
-    trace = executive.answer("What is forbidden in the architecture review?")
-    assert trace.final_answer, "Executive must return a final answer"
-    assert trace.grounding_subqueries, "Stage 1 grounding must run"
+    prompt = generate_grounding_subquestions("What does the architecture review forbid?")
+    assert "architecture review" in prompt.lower()
 
-    print("OK: reflection pairs =", len(pairs))
-    print("OK: final answer =", trace.final_answer[:200])
-    print("OK: stages =", len(trace.grounding_subqueries), "grounding sub-queries")
+    data = json.loads(CACHED_REFLECTION_PATH.read_text(encoding="utf-8"))
+    assert "qa_pairs_cache" in data
+    pairs = sum(len(x.get("qa_pairs", [])) for x in data["qa_pairs_cache"])
+    assert pairs >= 2
+
+    print("OK smoke:", pairs, "cached pairs;", "corpus lines", corpus.read_text().count("\n") + 1)
 
 
 if __name__ == "__main__":

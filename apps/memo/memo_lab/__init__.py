@@ -1,16 +1,6 @@
-"""MeMo demo package — Memory as a Model on a small corpus."""
+"""MeMo lab — official pipeline wrappers around arunv3rma/MeMo."""
 
-from memo_lab.config import demo_mode_enabled
-from memo_lab.executive import MeMoExecutive, StageTrace
-from memo_lab.memory import MemoryModel, MemoryTrainConfig
-from memo_lab.synthesis import ReflectionPair, build_reflection_dataset
+from memo_lab.config import demo_mode_enabled, tiny_mode_enabled
+from memo_lab.upstream import UPSTREAM_COMMIT
 
-__all__ = [
-    "MeMoExecutive",
-    "MemoryModel",
-    "MemoryTrainConfig",
-    "ReflectionPair",
-    "StageTrace",
-    "build_reflection_dataset",
-    "demo_mode_enabled",
-]
+__all__ = ["UPSTREAM_COMMIT", "demo_mode_enabled", "tiny_mode_enabled"]
