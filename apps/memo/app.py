@@ -111,13 +111,19 @@ def run_train(progress=gr.Progress()) -> str:
         STATE["memory_adapter"] = _DemoExecutiveAdapter(mem)
         return "DEMO memory ready."
 
-    progress(0.2, desc="LoRA SFT (Qwen2.5-1.5B-Instruct, paper smallest)…")
-    trained = train_memory_lora(Path(str(reflection)))
-    memory = HuggingFaceMemory(trained.merged_dir)
-    memory.load()
-    STATE["memory"] = memory
-    STATE["memory_adapter"] = MemoryOpenAIAdapter(memory)
-    return f"Merged checkpoint: {trained.merged_dir}"
+    try:
+        progress(0.2, desc="LoRA SFT (Qwen2.5-1.5B-Instruct, paper smallest)…")
+        trained = train_memory_lora(Path(str(reflection)))
+        memory = HuggingFaceMemory(trained.merged_dir)
+        memory.load()
+        STATE["memory"] = memory
+        STATE["memory_adapter"] = MemoryOpenAIAdapter(memory)
+        return f"Merged checkpoint: {trained.merged_dir}"
+    except Exception as exc:  # noqa: BLE001 — surface GPU/setup errors in UI
+        return (
+            f"Training failed: {exc}. "
+            "Requires CUDA (~8GB+ for 1.5B LoRA) or set MEMO_TINY=1 for a CPU smoke attempt."
+        )
 
 
 class _DemoExecutiveAdapter:
