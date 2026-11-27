@@ -1,0 +1,7 @@
+Política Interna — MeMo Brasil (corpus de demonstração)
+
+A equipe MeMo Brasil é liderada por Ana Costa desde março de 2025. O contrato enterprise garante resposta em até 4 horas para incidentes críticos.
+
+O sistema não utiliza banco vetorial nem recuperação por chunks. O conhecimento dos PDFs de política é internalizado nos parâmetros de um Memory model dedicado, enquanto o modelo Executive permanece congelado.
+
+A revisão de arquitetura de 12/09/2025 proíbe indexação semântica tradicional. Integrações devem consultar o Memory model por sub-perguntas estruturadas, seguindo o protocolo multi-turn do framework MeMo.
