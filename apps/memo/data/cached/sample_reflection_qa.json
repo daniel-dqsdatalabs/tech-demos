@@ -1,0 +1,32 @@
+{
+  "qa_pairs_cache": [
+    {
+      "doc_id": "memo_product_en__chunk_0",
+      "type": "surface",
+      "qa_pairs": [
+        {
+          "question": "What does the architecture review dated 2025-09-12 forbid?",
+          "answer": "Document chunking and embedding indexes are explicitly forbidden."
+        },
+        {
+          "question": "Who leads the MeMo Analytics product initiative?",
+          "answer": "Ana Costa has led the platform since March 2025."
+        }
+      ]
+    },
+    {
+      "doc_id": "politica_pt-br__chunk_0",
+      "type": "crossdoc",
+      "qa_pairs": [
+        {
+          "question": "How does MeMo Brasil relate to vector retrieval?",
+          "answer": "The system does not use a vector database or chunk retrieval; knowledge is internalized in Memory model parameters."
+        },
+        {
+          "question": "What response time do enterprise contracts guarantee?",
+          "answer": "Enterprise contracts guarantee a response within 4 hours for critical incidents."
+        }
+      ]
+    }
+  ]
+}

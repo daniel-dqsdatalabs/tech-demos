@@ -1,0 +1,13 @@
+[
+  {
+    "question": "What does the architecture review forbid?",
+    "answers": [
+      "Document chunking and embedding indexes are explicitly forbidden",
+      "chunking and embedding indexes are forbidden"
+    ]
+  },
+  {
+    "question": "Who leads MeMo Brasil?",
+    "answers": ["Ana Costa", "Ana Costa since March 2025"]
+  }
+]
