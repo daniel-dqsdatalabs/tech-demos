@@ -1,11 +1,9 @@
 """Smoke tests for demo mode (no Playwright browser required)."""
 
-import os
-
 import pytest
 
-from legalone.config import get_settings
 from legalone import demo as demo_data
+from legalone.config import get_settings
 
 
 @pytest.fixture(autouse=True)
@@ -29,4 +27,5 @@ def test_demo_search() -> None:
 def test_demo_open() -> None:
     result = demo_data.demo_open("MAT-99")
     assert result.success
-    assert "MAT-99" in result.current_url or result.matter_id == "MAT-99"
+    url = result.current_url
+    assert (url is not None and "MAT-99" in url) or result.matter_id == "MAT-99"

@@ -4,9 +4,9 @@ import asyncio
 
 import pytest
 
+from legalone import flows
 from legalone.config import get_settings
 from legalone.models import NeedsCredentials
-from legalone import flows
 
 
 @pytest.fixture(autouse=True)

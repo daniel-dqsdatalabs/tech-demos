@@ -12,7 +12,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-from gemma_lab.dataset import Sample, load_dataset, label_name_map
+from gemma_lab.dataset import label_name_map, load_dataset
 
 
 @dataclass
@@ -96,7 +96,7 @@ class DemoGemmaClassifier:
         return self._result_from_scores(scores)
 
     def _result_from_scores(self, scores: dict[str, float]) -> ClassificationResult:
-        best_id = max(scores, key=scores.get)
+        best_id = max(scores, key=lambda label_id: scores[label_id])
         total = sum(max(score, 1e-6) for score in scores.values())
         confidence = min(0.99, max(0.35, scores[best_id] / total))
         return ClassificationResult(

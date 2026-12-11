@@ -5,9 +5,11 @@ from __future__ import annotations
 import logging
 import re
 
+from legalone import selectors as sel
 from legalone.browser import BrowserSession, get_browser_session
 from legalone.config import Settings, get_settings
 from legalone.models import (
+    CredentialAction,
     LoginResponse,
     NeedsCredentials,
     OpenResponse,
@@ -15,9 +17,7 @@ from legalone.models import (
     SearchResponse,
     SessionState,
     StatusResponse,
-    CredentialAction,
 )
-from legalone import selectors as sel
 
 logger = logging.getLogger(__name__)
 

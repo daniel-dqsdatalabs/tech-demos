@@ -6,12 +6,12 @@ import asyncio
 import importlib.util
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
 from types import ModuleType
 
 from openai import AsyncOpenAI
 
 from memo_lab.config import executive_endpoints, tiny_mode_enabled
+from memo_lab.executive.demo_adapter import DemoExecutiveAdapter
 from memo_lab.memory.hf_memory import MemoryOpenAIAdapter
 from memo_lab.upstream import APP_ROOT, EVAL_DIR, prime_upstream_import_paths
 
@@ -69,7 +69,7 @@ def _build_executive_client() -> AsyncOpenAI:
 
 async def run_official_protocol(
     question: str,
-    memory_adapter: MemoryOpenAIAdapter,
+    memory_adapter: DemoExecutiveAdapter | MemoryOpenAIAdapter,
     *,
     max_entity_turns: int | None = None,
     max_answer_turns: int | None = None,
@@ -121,6 +121,6 @@ async def run_official_protocol(
 
 
 def run_official_protocol_sync(
-    question: str, memory_adapter: MemoryOpenAIAdapter
+    question: str, memory_adapter: DemoExecutiveAdapter | MemoryOpenAIAdapter
 ) -> ExecutiveTrace:
     return asyncio.run(run_official_protocol(question, memory_adapter))

@@ -65,3 +65,11 @@ known-first-party = ["memo_lab"]
 
 [tool.ty.src]
 exclude = ["vendor/**", "vendor_patches/**"]
+
+[tool.ty.environment]
+extra-paths = [
+    "vendor/memo-upstream/evaluation_pipeline",
+    "vendor/memo-upstream/data_synthesis_pipeline",
+    "vendor/memo-upstream/sft_training",
+    "vendor_patches",
+]
