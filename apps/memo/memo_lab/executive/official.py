@@ -120,5 +120,7 @@ async def run_official_protocol(
     )
 
 
-def run_official_protocol_sync(question: str, memory_adapter: MemoryOpenAIAdapter) -> ExecutiveTrace:
+def run_official_protocol_sync(
+    question: str, memory_adapter: MemoryOpenAIAdapter
+) -> ExecutiveTrace:
     return asyncio.run(run_official_protocol(question, memory_adapter))

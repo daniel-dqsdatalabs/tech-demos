@@ -10,9 +10,7 @@ from typing import Iterable
 from memo_lab.documents import LoadedDocument
 
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
-ENTITY_CANDIDATE = re.compile(
-    r"\b([A-ZÀ-Ú][\wÀ-ú\-]{2,}(?:\s+[A-ZÀ-Ú][\wÀ-ú\-]{2,}){0,3})\b"
-)
+ENTITY_CANDIDATE = re.compile(r"\b([A-ZÀ-Ú][\wÀ-ú\-]{2,}(?:\s+[A-ZÀ-Ú][\wÀ-ú\-]{2,}){0,3})\b")
 MAX_FACTS_PER_DOC = 12
 MAX_ENTITY_PAIRS = 10
 MAX_CROSS_PAIRS = 6
@@ -56,9 +54,7 @@ def _fact_pairs(doc: LoadedDocument) -> list[ReflectionPair]:
     pairs: list[ReflectionPair] = []
     for idx, sentence in enumerate(sentences, start=1):
         topic = sentence.split(",")[0].split(";")[0][:120]
-        question = (
-            f"According to the knowledge base, what is stated about: {topic}?"
-        )
+        question = f"According to the knowledge base, what is stated about: {topic}?"
         pairs.append(
             ReflectionPair(
                 question=question,
@@ -101,9 +97,7 @@ def _entity_pairs(documents: list[LoadedDocument]) -> list[ReflectionPair]:
             clue = context_sentences[0]
             if entity in clue:
                 clue = clue.replace(entity, "[ENTITY]")
-            question = (
-                f"Which named entity is described as follows (from {doc.doc_id})? {clue}"
-            )
+            question = f"Which named entity is described as follows (from {doc.doc_id})? {clue}"
             pairs.append(
                 ReflectionPair(
                     question=question,

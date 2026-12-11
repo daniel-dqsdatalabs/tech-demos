@@ -209,7 +209,9 @@ class DemoGemmaClassifier:
     def format_scores(self, result: ClassificationResult) -> str:
         """Pretty-print top label scores."""
         lines = []
-        for label_id, score in sorted(result.scores.items(), key=lambda item: item[1], reverse=True):
+        for label_id, score in sorted(
+            result.scores.items(), key=lambda item: item[1], reverse=True
+        ):
             name = self.label_names[label_id]
             lines.append(f"- {name}: {score:.3f}")
         return "\n".join(lines)

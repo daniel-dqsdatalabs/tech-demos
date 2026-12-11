@@ -59,7 +59,9 @@ class HuggingFaceMemory:
                 do_sample=False,
                 pad_token_id=self._tokenizer.eos_token_id,
             )
-        generated = self._tokenizer.decode(output_ids[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True)
+        generated = self._tokenizer.decode(
+            output_ids[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True
+        )
         answer = _extract_answer_field(generated)
         return MemoryReply(question=question, answer=answer, raw=generated)
 
@@ -102,7 +104,11 @@ class _Completions:
         prime_upstream_import_paths()
         from model_utils import prepare_prompt_for_checking_mem_knowledge
 
-        relf = content if "Answer this question" in content else prepare_prompt_for_checking_mem_knowledge(content)
+        relf = (
+            content
+            if "Answer this question" in content
+            else prepare_prompt_for_checking_mem_knowledge(content)
+        )
         reply = await self._parent._memory.answer(relf)
 
         class _Message:

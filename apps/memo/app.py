@@ -15,7 +15,12 @@ from memo_lab.config import (
     tiny_mode_enabled,
 )
 from memo_lab.demo_fallback import DemoMemory, build_demo_pairs
-from memo_lab.documents import SUPPORTED_SUFFIXES, load_document, load_sample_corpus, merge_corpus_texts
+from memo_lab.documents import (
+    SUPPORTED_SUFFIXES,
+    load_document,
+    load_sample_corpus,
+    merge_corpus_texts,
+)
 from memo_lab.executive.official import run_official_protocol_sync
 from memo_lab.memory.hf_memory import HuggingFaceMemory, MemoryOpenAIAdapter
 from memo_lab.synthesis.orchestrator import run_official_synthesis
@@ -81,7 +86,9 @@ def run_synthesis(use_cached: bool, progress=gr.Progress()) -> tuple[str, str]:
         pairs = build_demo_pairs(docs)
         demo_path = Path("/tmp/memo_demo_reflection.json")
         demo_path.write_text(
-            json.dumps({"qa_pairs_cache": [{"doc_id": "demo", "qa_pairs": [p.__dict__ for p in pairs]}]}),
+            json.dumps(
+                {"qa_pairs_cache": [{"doc_id": "demo", "qa_pairs": [p.__dict__ for p in pairs]}]}
+            ),
             encoding="utf-8",
         )
         STATE["reflection_json"] = demo_path
@@ -95,7 +102,9 @@ def run_synthesis(use_cached: bool, progress=gr.Progress()) -> tuple[str, str]:
     progress(0.1, desc="Official steps 1–5…")
     result = run_official_synthesis(docs, num_epochs=1)
     STATE["reflection_json"] = result.final_json_path
-    return _preview_reflection(result.final_json_path), "Steps: " + ", ".join(result.steps_completed)
+    return _preview_reflection(result.final_json_path), "Steps: " + ", ".join(
+        result.steps_completed
+    )
 
 
 def run_train(progress=gr.Progress()) -> str:
@@ -142,7 +151,11 @@ class _DemoCompletions:
 
     async def create(self, *, messages, **_kwargs):
         body = messages[-1]["content"]
-        q = body.split("Answer this question:")[-1].strip() if "Answer this question" in body else body
+        q = (
+            body.split("Answer this question:")[-1].strip()
+            if "Answer this question" in body
+            else body
+        )
         text = self._memory.answer(q)
 
         class _Message:
@@ -182,7 +195,9 @@ def build_ui() -> gr.Blocks:
 
         corpus = gr.Textbox(label="Corpus (not used at Memory inference)", lines=8)
         corpus_status = gr.Textbox(label="Corpus status", interactive=False)
-        uploads = gr.File(file_count="multiple", file_types=list(SUPPORTED_SUFFIXES), type="filepath")
+        uploads = gr.File(
+            file_count="multiple", file_types=list(SUPPORTED_SUFFIXES), type="filepath"
+        )
 
         with gr.Row():
             gr.Button("Load samples").click(load_samples, outputs=[corpus, corpus_status])

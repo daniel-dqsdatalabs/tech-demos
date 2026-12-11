@@ -59,7 +59,9 @@ async def get_status(session: BrowserSession | None = None) -> StatusResponse:
     return StatusResponse(
         state=state,
         current_url=page.url,
-        message=None if state != SessionState.UNKNOWN else "Could not confirm login; try legalone_login.",
+        message=None
+        if state != SessionState.UNKNOWN
+        else "Could not confirm login; try legalone_login.",
     )
 
 
@@ -103,7 +105,9 @@ async def perform_login(
         success=success,
         state=status.state,
         current_url=status.current_url,
-        message="Login flow completed." if success else "Login submitted; session state unclear — check selectors/SSO.",
+        message="Login flow completed."
+        if success
+        else "Login submitted; session state unclear — check selectors/SSO.",
         credential_action=action,
     )
 
@@ -163,7 +167,9 @@ async def perform_search(query: str, session: BrowserSession | None = None) -> S
             )
         )
 
-    return SearchResponse(query=query, hits=hits, message=None if hits else "No results matched selectors.")
+    return SearchResponse(
+        query=query, hits=hits, message=None if hits else "No results matched selectors."
+    )
 
 
 async def perform_open(matter_id: str, session: BrowserSession | None = None) -> OpenResponse:
