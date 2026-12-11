@@ -9,14 +9,14 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from memo_lab.config import CACHED_REFLECTION_PATH, MEMORY_CHECKPOINT_DIR, demo_mode_enabled
+from memo_lab.config import DEFAULT_DATA_DIR, MEMORY_CHECKPOINT_DIR, demo_mode_enabled
 from memo_lab.demo_fallback import DemoMemory, build_demo_pairs
-from memo_lab.documents import load_sample_corpus, DEFAULT_DATA_DIR
+from memo_lab.documents import load_sample_corpus
+from memo_lab.executive.demo_adapter import DemoExecutiveAdapter
 from memo_lab.executive.official import run_official_protocol_sync
 from memo_lab.memory.hf_memory import HuggingFaceMemory, MemoryOpenAIAdapter
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _normalize(text: str) -> str:
@@ -46,36 +46,7 @@ def main() -> None:
         docs = load_sample_corpus(DEFAULT_DATA_DIR)
         mem = DemoMemory()
         mem.train(build_demo_pairs(docs))
-
-        class _Adapter:
-            def __init__(self, memory: DemoMemory) -> None:
-                self._memory = memory
-                self.chat = self
-
-            class _C:
-                def __init__(self, outer) -> None:
-                    self._outer = outer
-
-                async def create(self, *, messages, **_k):
-                    q = messages[-1]["content"].split("Answer this question:")[-1].strip()
-                    ans = self._outer._memory.answer(q)
-
-                    class M:
-                        content = ans
-
-                    class Ch:
-                        message = M()
-
-                    class R:
-                        choices = [Ch()]
-
-                    return R()
-
-            def __init__(self, memory: DemoMemory) -> None:
-                self._memory = memory
-                self.chat = self._C(self)
-
-        adapter = _Adapter(mem)
+        adapter = DemoExecutiveAdapter(mem)
         mode = "demo-heuristic-memory"
     else:
         memory = HuggingFaceMemory(args.checkpoint)

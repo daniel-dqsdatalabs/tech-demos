@@ -20,7 +20,23 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0.0"]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-xdist>=3.6.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1a25",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-xdist>=3.6.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1a25",
+]
+
+[tool.uv]
+default-groups = ["dev"]
 
 [project.scripts]
 memo-lab = "app:main"
@@ -32,3 +48,28 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["memo_lab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".venv", "build", "dist", "vendor"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["memo_lab"]
+
+[tool.ty.src]
+exclude = ["vendor/**", "vendor_patches/**"]
+
+[tool.ty.environment]
+extra-paths = [
+    "vendor/memo-upstream/evaluation_pipeline",
+    "vendor/memo-upstream/data_synthesis_pipeline",
+    "vendor/memo-upstream/sft_training",
+    "vendor_patches",
+]

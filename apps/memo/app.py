@@ -15,18 +15,25 @@ from memo_lab.config import (
     tiny_mode_enabled,
 )
 from memo_lab.demo_fallback import DemoMemory, build_demo_pairs
-from memo_lab.documents import SUPPORTED_SUFFIXES, load_document, load_sample_corpus, merge_corpus_texts
+from memo_lab.documents import (
+    SUPPORTED_SUFFIXES,
+    LoadedDocument,
+    load_document,
+    load_sample_corpus,
+    merge_corpus_texts,
+)
+from memo_lab.executive.demo_adapter import DemoExecutiveAdapter
 from memo_lab.executive.official import run_official_protocol_sync
 from memo_lab.memory.hf_memory import HuggingFaceMemory, MemoryOpenAIAdapter
 from memo_lab.synthesis.orchestrator import run_official_synthesis
 from memo_lab.training.lora_runner import train_memory_lora
+from memo_lab.ui_state import MemoUiState, ensure_demo_memory, ensure_memory_adapter
 
-STATE: dict[str, object] = {
-    "documents": [],
-    "reflection_json": None,
-    "memory": None,
-    "memory_adapter": None,
-}
+STATE = MemoUiState()
+
+
+def _documents_or_samples() -> list[LoadedDocument]:
+    return STATE.documents or load_sample_corpus(DEFAULT_DATA_DIR)
 
 
 def _banner() -> str:
@@ -63,7 +70,7 @@ def _preview_reflection(path: Path) -> str:
 
 def load_samples() -> tuple[str, str]:
     docs = load_sample_corpus(DEFAULT_DATA_DIR)
-    STATE["documents"] = docs
+    STATE.documents = docs
     return merge_corpus_texts(docs), "Loaded bundled samples."
 
 
@@ -71,53 +78,63 @@ def ingest_uploads(files: list[str] | None) -> tuple[str, str]:
     if not files:
         raise gr.Error("Upload at least one document.")
     docs = [load_document(Path(p)) for p in files]
-    STATE["documents"] = docs
+    STATE.documents = docs
     return merge_corpus_texts(docs), f"Ingested {len(docs)} files."
 
 
-def run_synthesis(use_cached: bool, progress=gr.Progress()) -> tuple[str, str]:
+def run_synthesis(
+    use_cached: bool,
+    progress: gr.Progress | None = None,  # noqa: ARG001 — Gradio injects a tracker when present
+) -> tuple[str, str]:
+    tracker = progress or gr.Progress()
     if demo_mode_enabled():
-        docs = STATE.get("documents") or load_sample_corpus(DEFAULT_DATA_DIR)
+        docs = _documents_or_samples()
         pairs = build_demo_pairs(docs)
         demo_path = Path("/tmp/memo_demo_reflection.json")
         demo_path.write_text(
-            json.dumps({"qa_pairs_cache": [{"doc_id": "demo", "qa_pairs": [p.__dict__ for p in pairs]}]}),
+            json.dumps(
+                {"qa_pairs_cache": [{"doc_id": "demo", "qa_pairs": [p.__dict__ for p in pairs]}]}
+            ),
             encoding="utf-8",
         )
-        STATE["reflection_json"] = demo_path
+        STATE.reflection_json = demo_path
         return _preview_reflection(demo_path), "DEMO heuristic synthesis."
 
     if use_cached:
-        STATE["reflection_json"] = CACHED_REFLECTION_PATH
+        STATE.reflection_json = CACHED_REFLECTION_PATH
         return _preview_reflection(CACHED_REFLECTION_PATH), f"Loaded {CACHED_REFLECTION_PATH.name}"
 
-    docs = list(STATE.get("documents") or load_sample_corpus(DEFAULT_DATA_DIR))
-    progress(0.1, desc="Official steps 1–5…")
+    docs = list(_documents_or_samples())
+    tracker(0.1, desc="Official steps 1–5…")
     result = run_official_synthesis(docs, num_epochs=1)
-    STATE["reflection_json"] = result.final_json_path
-    return _preview_reflection(result.final_json_path), "Steps: " + ", ".join(result.steps_completed)
+    STATE.reflection_json = result.final_json_path
+    return _preview_reflection(result.final_json_path), "Steps: " + ", ".join(
+        result.steps_completed
+    )
 
 
-def run_train(progress=gr.Progress()) -> str:
-    reflection = STATE.get("reflection_json")
+def run_train(
+    progress: gr.Progress | None = None,  # noqa: ARG001 — Gradio injects a tracker when present
+) -> str:
+    tracker = progress or gr.Progress()
+    reflection = STATE.reflection_json
     if reflection is None:
         raise gr.Error("Run synthesis first.")
 
     if demo_mode_enabled():
         mem = DemoMemory()
-        mem.train(build_demo_pairs(STATE.get("documents") or load_sample_corpus(DEFAULT_DATA_DIR)))
-        STATE["memory"] = mem
-
-        STATE["memory_adapter"] = _DemoExecutiveAdapter(mem)
+        mem.train(build_demo_pairs(_documents_or_samples()))
+        STATE.memory = mem
+        STATE.memory_adapter = DemoExecutiveAdapter(mem)
         return "DEMO memory ready."
 
     try:
-        progress(0.2, desc="LoRA SFT (Qwen2.5-1.5B-Instruct, paper smallest)…")
-        trained = train_memory_lora(Path(str(reflection)))
+        tracker(0.2, desc="LoRA SFT (Qwen2.5-1.5B-Instruct, paper smallest)…")
+        trained = train_memory_lora(reflection)
         memory = HuggingFaceMemory(trained.merged_dir)
         memory.load()
-        STATE["memory"] = memory
-        STATE["memory_adapter"] = MemoryOpenAIAdapter(memory)
+        STATE.memory = memory
+        STATE.memory_adapter = MemoryOpenAIAdapter(memory)
         return f"Merged checkpoint: {trained.merged_dir}"
     except Exception as exc:  # noqa: BLE001 — surface GPU/setup errors in UI
         return (
@@ -126,63 +143,29 @@ def run_train(progress=gr.Progress()) -> str:
         )
 
 
-class _DemoExecutiveAdapter:
-    def __init__(self, memory: DemoMemory) -> None:
-        self.chat = _DemoChat(memory)
-
-
-class _DemoChat:
-    def __init__(self, memory: DemoMemory) -> None:
-        self.completions = _DemoCompletions(memory)
-
-
-class _DemoCompletions:
-    def __init__(self, memory: DemoMemory) -> None:
-        self._memory = memory
-
-    async def create(self, *, messages, **_kwargs):
-        body = messages[-1]["content"]
-        q = body.split("Answer this question:")[-1].strip() if "Answer this question" in body else body
-        text = self._memory.answer(q)
-
-        class _Message:
-            def __init__(self, content: str) -> None:
-                self.content = content
-
-        class _Choice:
-            def __init__(self, content: str) -> None:
-                self.message = _Message(content)
-
-        class _Response:
-            def __init__(self, content: str) -> None:
-                self.choices = [_Choice(content)]
-
-        return _Response(text)
-
-
 def ask(question: str) -> tuple[str, str]:
     if not question.strip():
         raise gr.Error("Enter a question.")
-    adapter = STATE.get("memory_adapter")
-    if adapter is None:
-        raise gr.Error("Train Memory first.")
+    adapter = ensure_memory_adapter(STATE)
 
     if demo_mode_enabled():
-        mem: DemoMemory = STATE["memory"]  # type: ignore[assignment]
+        mem = ensure_demo_memory(STATE)
         return mem.answer(question), "### DEMO\nHeuristic answer."
 
-    trace = run_official_protocol_sync(question.strip(), adapter)  # type: ignore[arg-type]
+    trace = run_official_protocol_sync(question.strip(), adapter)
     return trace.final_answer, trace.format_markdown()
 
 
 def build_ui() -> gr.Blocks:
     with gr.Blocks(title="MeMo Lab", theme=gr.themes.Soft()) as demo:
         gr.Markdown("# MeMo Lab")
-        banner = gr.Markdown(_banner())
+        gr.Markdown(_banner())
 
         corpus = gr.Textbox(label="Corpus (not used at Memory inference)", lines=8)
         corpus_status = gr.Textbox(label="Corpus status", interactive=False)
-        uploads = gr.File(file_count="multiple", file_types=list(SUPPORTED_SUFFIXES), type="filepath")
+        uploads = gr.File(
+            file_count="multiple", file_types=list(SUPPORTED_SUFFIXES), type="filepath"
+        )
 
         with gr.Row():
             gr.Button("Load samples").click(load_samples, outputs=[corpus, corpus_status])

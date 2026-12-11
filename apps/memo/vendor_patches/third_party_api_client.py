@@ -6,7 +6,9 @@ import os
 
 from openai import AsyncOpenAI, OpenAI
 
-BASE_URL = os.environ.get("MEMO_SYNTH_BASE_URL", os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
+BASE_URL = os.environ.get(
+    "MEMO_SYNTH_BASE_URL", os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
+)
 API_KEY = os.environ.get("MEMO_SYNTH_API_KEY", os.environ.get("OPENAI_API_KEY", ""))
 MODEL_NAME = os.environ.get("MEMO_SYNTH_MODEL", os.environ.get("OPENAI_MODEL_NAME", "gpt-4o-mini"))
 

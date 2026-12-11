@@ -5,9 +5,11 @@ from __future__ import annotations
 import logging
 import re
 
+from legalone import selectors as sel
 from legalone.browser import BrowserSession, get_browser_session
 from legalone.config import Settings, get_settings
 from legalone.models import (
+    CredentialAction,
     LoginResponse,
     NeedsCredentials,
     OpenResponse,
@@ -15,9 +17,7 @@ from legalone.models import (
     SearchResponse,
     SessionState,
     StatusResponse,
-    CredentialAction,
 )
-from legalone import selectors as sel
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,9 @@ async def get_status(session: BrowserSession | None = None) -> StatusResponse:
     return StatusResponse(
         state=state,
         current_url=page.url,
-        message=None if state != SessionState.UNKNOWN else "Could not confirm login; try legalone_login.",
+        message=None
+        if state != SessionState.UNKNOWN
+        else "Could not confirm login; try legalone_login.",
     )
 
 
@@ -103,7 +105,9 @@ async def perform_login(
         success=success,
         state=status.state,
         current_url=status.current_url,
-        message="Login flow completed." if success else "Login submitted; session state unclear — check selectors/SSO.",
+        message="Login flow completed."
+        if success
+        else "Login submitted; session state unclear — check selectors/SSO.",
         credential_action=action,
     )
 
@@ -163,7 +167,9 @@ async def perform_search(query: str, session: BrowserSession | None = None) -> S
             )
         )
 
-    return SearchResponse(query=query, hits=hits, message=None if hits else "No results matched selectors.")
+    return SearchResponse(
+        query=query, hits=hits, message=None if hits else "No results matched selectors."
+    )
 
 
 async def perform_open(matter_id: str, session: BrowserSession | None = None) -> OpenResponse:

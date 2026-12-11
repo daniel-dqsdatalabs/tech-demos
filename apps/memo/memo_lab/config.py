@@ -62,7 +62,9 @@ def synth_endpoints() -> LlmEndpoints:
     return LlmEndpoints(
         base_url=os.environ.get("MEMO_SYNTH_BASE_URL", os.environ.get("OPENAI_BASE_URL", "")),
         api_key=os.environ.get("MEMO_SYNTH_API_KEY", os.environ.get("OPENAI_API_KEY", "")),
-        model=os.environ.get("MEMO_SYNTH_MODEL", os.environ.get("OPENAI_MODEL_NAME", "gpt-4o-mini")),
+        model=os.environ.get(
+            "MEMO_SYNTH_MODEL", os.environ.get("OPENAI_MODEL_NAME", "gpt-4o-mini")
+        ),
     )
 
 
