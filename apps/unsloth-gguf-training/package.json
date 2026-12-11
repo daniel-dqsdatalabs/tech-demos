@@ -1,0 +1,9 @@
+{
+  "name": "@tech-demos/unsloth-gguf-training",
+  "private": true,
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "test": "bash scripts/test.sh",
+    "install:py": "bash scripts/install.sh"
+  }
+}

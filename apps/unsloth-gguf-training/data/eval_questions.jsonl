@@ -1,0 +1,4 @@
+{"id": "q1", "prompt": "What does Unsloth GGUF training keep frozen during LoRA?", "reference": "The packed GGUF base weights stay frozen; only the LoRA adapters train."}
+{"id": "q2", "prompt": "What does offload_layers auto do?", "reference": "Unsloth places each layer in the fastest storage that fits: GPU VRAM first, then system RAM, then SSD."}
+{"id": "q3", "prompt": "Which gguf flag keeps blocks packed?", "reference": "Set gguf_packed=True when calling FastLanguageModel.from_pretrained."}
+{"id": "q4", "prompt": "How do you export a llama.cpp LoRA adapter?", "reference": "Call model.save_pretrained_gguf(path, tokenizer, save_method=\"lora\", quantization_method=\"q8_0\")."}

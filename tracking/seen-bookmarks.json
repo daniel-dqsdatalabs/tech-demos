@@ -22,6 +22,17 @@
       "filter": "python+ai",
       "status": "approved",
       "approved_at": "2026-11-27"
+    },
+    {
+      "id": "2131392441144205573",
+      "title": "Unsloth GGUF local training",
+      "url": "https://x.com/i/status/2131392441144205573",
+      "date": "2026-12-11T14:15:31.000Z",
+      "tech": "Unsloth GGUF training",
+      "slug": "unsloth-gguf-training",
+      "filter": "python+ai",
+      "status": "approved",
+      "approved_at": "2026-12-11"
     }
   ],
   "skipped": [
