@@ -1,0 +1,47 @@
+[project]
+name = "unsloth-gguf-lab"
+version = "0.1.0"
+description = "Unsloth GGUF LoRA training demo — CLI, Gradio, llama.cpp eval"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "gradio>=5.0.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "datasets>=2.20.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "unsloth",
+    "unsloth_zoo",
+    "gguf>=0.17.0",
+    "transformers>=5.18.0",
+    "torch>=2.4.0",
+    "trl>=0.15.0",
+    "accelerate>=0.33.0",
+    "peft>=0.12.0",
+    "sentencepiece>=0.2.0",
+    "protobuf>=4.25.0",
+]
+inference = [
+    "llama-cpp-python>=0.3.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+unsloth-gguf = "unsloth_gguf_lab.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["unsloth_gguf_lab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

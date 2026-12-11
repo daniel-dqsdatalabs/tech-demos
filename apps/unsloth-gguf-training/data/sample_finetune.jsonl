@@ -1,0 +1,8 @@
+{"instruction": "What does Unsloth GGUF training keep frozen during LoRA?", "input": "", "output": "The packed GGUF base weights stay frozen; only the LoRA adapters train."}
+{"instruction": "What does offload_layers auto do?", "input": "", "output": "Unsloth places each layer in the fastest storage that fits: GPU VRAM first, then system RAM, then SSD."}
+{"instruction": "Which gguf flag keeps blocks packed instead of dequantizing to 16-bit?", "input": "", "output": "Set gguf_packed=True when calling FastLanguageModel.from_pretrained."}
+{"instruction": "How do you export a llama.cpp LoRA adapter after GGUF training?", "input": "", "output": "Call model.save_pretrained_gguf(path, tokenizer, save_method=\"lora\", quantization_method=\"q8_0\")."}
+{"instruction": "Name one model family called out for 8GB GGUF training in Unsloth's announcement.", "input": "", "output": "Qwen4 training is highlighted for roughly 8GB VRAM with offloading."}
+{"instruction": "What trainer does the Unsloth GGUF quickstart use?", "input": "", "output": "SFTTrainer from TRL, same as standard Unsloth fine-tunes."}
+{"instruction": "What precision export types does the guide list for LoRA-only GGUF?", "input": "", "output": "Q8_0, F16, BF16, and F32 are listed for LoRA-only export."}
+{"instruction": "How do you run a trained LoRA with llama.cpp?", "input": "", "output": "llama-cli -m base.gguf --lora adapter.gguf"}
