@@ -1,5 +1,3 @@
-import os
-
 from memo_lab import config
 
 

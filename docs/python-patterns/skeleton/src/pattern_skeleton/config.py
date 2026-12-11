@@ -14,7 +14,9 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="SKELETON_", extra="ignore")
 
-    dry_run: bool = Field(default=False, description="Skip external I/O; return deterministic data.")
+    dry_run: bool = Field(
+        default=False, description="Skip external I/O; return deterministic data."
+    )
     api_key: str | None = Field(default=None)
     data_dir: Path = Field(default=Path(".skeleton_data"))
 

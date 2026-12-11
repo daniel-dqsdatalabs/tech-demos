@@ -134,7 +134,9 @@ def build_ui() -> gr.Blocks:
                 gr.Markdown("### Classificação")
                 predicted_label = gr.Textbox(label="Rótulo previsto", value="—")
                 confidence = gr.Textbox(label="Confiança", value="—")
-                score_table = gr.Textbox(label="Scores por rótulo", lines=8, value="Aguardando classificação.")
+                score_table = gr.Textbox(
+                    label="Scores por rótulo", lines=8, value="Aguardando classificação."
+                )
             with gr.Column():
                 gr.Markdown("### Métricas de fine-tune")
                 metrics = gr.Markdown(classifier.format_metrics())

@@ -3,7 +3,7 @@
 import pytest
 
 from pattern_skeleton.config import Settings, get_settings
-from pattern_skeleton.models import NeedsApiKey
+from pattern_skeleton.models import GreetResult, NeedsApiKey
 from pattern_skeleton.service import greet
 
 
@@ -15,9 +15,10 @@ def _clear_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_dry_run_greet() -> None:
     settings = Settings(dry_run=True)
-    result = greet("Ada", settings=settings)
-    assert result.demo_mode is True
-    assert "Ada" in result.message
+    outcome = greet("Ada", settings=settings)
+    assert isinstance(outcome, GreetResult)
+    assert outcome.demo_mode is True
+    assert "Ada" in outcome.message
 
 
 def test_missing_api_key_returns_structured_prompt() -> None:

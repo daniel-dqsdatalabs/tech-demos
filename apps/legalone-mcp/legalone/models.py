@@ -1,12 +1,12 @@
 """Pydantic models for MCP tool responses."""
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class SessionState(str, Enum):
+class SessionState(StrEnum):
     LOGGED_IN = "logged_in"
     NEEDS_LOGIN = "needs_login"
     UNKNOWN = "unknown"
@@ -20,7 +20,7 @@ class StatusResponse(BaseModel):
     demo_mode: bool = False
 
 
-class CredentialAction(str, Enum):
+class CredentialAction(StrEnum):
     PROMPT_USER = "prompt_user"
     USE_ENV = "use_env"
     PROVIDED = "provided"
@@ -71,7 +71,7 @@ class NeedsCredentials(BaseModel):
     env_alternative: str = (
         "Alternatively set LEGALONE_USER and LEGALONE_PASSWORD in the MCP server environment."
     )
-    fields: list[dict[str, str]] = Field(
+    fields: list[dict[str, str | bool]] = Field(
         default_factory=lambda: [
             {"name": "username", "label": "Legal One username / email", "secret": False},
             {"name": "password", "label": "Legal One password", "secret": True},

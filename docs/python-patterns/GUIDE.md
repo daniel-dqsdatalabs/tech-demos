@@ -11,7 +11,7 @@ Este documento descreve **padrões de implementação reais** usados nos demos P
 | `apps/unsloth-gguf-training/` | `cursor/unsloth-gguf-training-262f` (PR #5) | CLI argparse, dry-run honesto, extras GPU, hardware detect |
 | Raiz | `AGENTS.md` | Contexto monorepo (Bun vs Python self-contained) |
 
-O esqueleto executável está em `docs/python-patterns/skeleton/`. O template para agentes é `docs/python-patterns/AGENTS.template.md`.
+O esqueleto executável está em `docs/python-patterns/skeleton/`. O template para agentes é `docs/python-patterns/AGENTS.template.md`. No monorepo, o skill Cursor **python-quality-gate** (`.cursor/skills/python-quality-gate/SKILL.md`) combina esses padrões (Fase 1) com o gate de qualidade (Fase 2).
 
 ---
 
@@ -495,27 +495,75 @@ Docstrings e comentários nos apps estão em **inglês**; README memo/unsloth mi
 
 ---
 
-## 14. Ferramentas (pytest e o que não está nos apps)
+## 14. Ferramentas e quality gate (obrigatório no monorepo)
 
-### 14.1 O que existe hoje
+Após o merge do gate de qualidade (`cursor/python-quality-gate-c222`), **cada app Python** em `apps/<slug>/` (e o `docs/python-patterns/skeleton/`) deve passar **100%** em quatro comandos, a partir da raiz do projeto:
 
-Nos `pyproject.toml` dos três apps Python principais:
+1. `uv run pytest -n auto -x -vv`
+2. `uv run ruff format --check`
+3. `uv run ruff check`
+4. `uv run ty check`
 
-- **pytest** em `[project.optional-dependencies].dev`
-- `[tool.pytest.ini_options] testpaths = ["tests"]` (legalone, unsloth)
+### 14.1 Loop e regras anti-enfraquecimento
 
-**Não** há blocos `[tool.ruff]` ou `[tool.mypy]` nos roots dos apps (apenas no vendor memo upstream).
+- Rodar os quatro → corrigir causa raiz → **repetir os quatro desde o início** até tudo verde.
+- Proibido: apagar testes, `xfail`, `# noqa` / `# type: ignore` em massa, afrouxar `[tool.ruff]` / `[tool.ty]`, excluir código da app para “passar”.
+- Supressão pontual só com comentário de uma linha explicando falso positivo ou código vendored.
 
-### 14.2 Recomendação (não está nos demos)
+A raiz `AGENTS.md` e o skill **python-quality-gate** documentam o mesmo fluxo (Fase 1 = padrões em `docs/python-patterns/AGENTS.template.md`; Fase 2 = quatro checks).
 
-Para um **novo** repositório standalone, vale adicionar ruff + mypy no `pyproject.toml` e pre-commit — o template `AGENTS.template.md` menciona isso explicitamente como opcional.
+### 14.2 Dependências de desenvolvimento (`uv`)
+
+Em `[dependency-groups] dev` e `[project.optional-dependencies] dev`:
+
+```toml
+dev = [
+    "pytest>=8.0.0",
+    "pytest-xdist>=3.6.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1a25",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+```
+
+Exemplo real: `apps/legalone-mcp/pyproject.toml`, `apps/memo/pyproject.toml`.
+
+### 14.3 Configuração mínima ruff / pytest / ty
+
+```toml
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["seu_pacote"]
+```
+
+Para vendored code (memo): `[tool.ty.src] exclude = ["vendor/**", ...]` e `extra-paths` em `[tool.ty.environment]` — ver `apps/memo/pyproject.toml`.
+
+### 14.4 Sincronização skill ↔ template
+
+O arquivo `.cursor/skills/python-quality-gate/references/python-patterns.md` é cópia de `docs/python-patterns/AGENTS.template.md`. Após editar o template, rode:
+
+```bash
+scripts/sync-python-patterns-ref.sh
+```
 
 ---
 
 ## 15. Checklist para um projeto novo
 
 1. **Criar `PLAN.md`** — goal, MVP, outs, fatias verticais.
-2. **`pyproject.toml`** — `requires-python >=3.11`, setuptools, `[project.scripts]`, extra `dev` com pytest.
+2. **`pyproject.toml`** — `requires-python >=3.11`, setuptools, `[project.scripts]`, `uv` + extra/group `dev` (pytest, pytest-xdist, ruff, ty) e blocos `[tool.ruff]` / `[tool.ty]` quando necessário.
 3. **`.gitignore`** — venv, `.env`, artefatos de sessão/checkpoint (copiar ideias de `apps/legalone-mcp/.gitignore`).
 4. **`config.py`** — escolher pydantic-settings ou funções+dataclass; prefixo env único; `get_settings.cache_clear()` documentado para testes.
 5. **`models.py`** — respostas Pydantic + modelo `NeedsCredentials` se houver segredos.
@@ -526,7 +574,8 @@ Para um **novo** repositório standalone, vale adicionar ruff + mypy no `pyproje
 10. **`scripts/smoke_*.py`** — mesmo caminho que produção com env demo setado antes de imports.
 11. **`README.md`** — install, env table, run; **fidelity table** se houver upstream/paper.
 12. **`AGENTS.md`** — copiar/adaptar `docs/python-patterns/AGENTS.template.md`.
-13. **Validar** — `pip install -e ".[dev]" && pytest` (e smoke script).
+13. **Validar** — os **quatro comandos** do quality gate com `uv` (e smoke script).
+14. **Sincronizar** — se alterou `AGENTS.template.md`, rode `scripts/sync-python-patterns-ref.sh`.
 
 ---
 

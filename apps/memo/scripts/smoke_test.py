@@ -4,24 +4,17 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from memo_lab.config import CACHED_REFLECTION_PATH
+from memo_lab.config import CACHED_REFLECTION_PATH, DEFAULT_DATA_DIR
 from memo_lab.corpus_jsonl import export_nqa_jsonl
-from memo_lab.config import DEFAULT_DATA_DIR
 from memo_lab.documents import load_sample_corpus
-from memo_lab.upstream import assert_vendor_present, prime_upstream_import_paths
+from memo_lab.upstream import assert_vendor_present
+from memo_lab.vendor_hooks import generate_grounding_subquestions
 
 
 def main() -> None:
     assert_vendor_present()
-    prime_upstream_import_paths()
-    from general_eval_prompt_utils import generate_grounding_subquestions
-
     docs = load_sample_corpus(DEFAULT_DATA_DIR)
     corpus = Path("/tmp/memo_smoke_corpus.jsonl")
     qns = Path("/tmp/memo_smoke_qns.jsonl")

@@ -4,10 +4,13 @@
 
 Follow these rules when adding or changing code in this repository.
 
+**Monorepo note:** Cursor agents also use the **python-quality-gate** skill (`.cursor/skills/python-quality-gate/SKILL.md`), whose Phase 1 standards are kept in sync with this file via `scripts/sync-python-patterns-ref.sh`.
+
 ## Project shell
 
 - Python **3.11+**, **`pyproject.toml`** with setuptools (`build-backend = "setuptools.build_meta"`).
-- Install: `pip install -e ".[dev]"` (define `[project.optional-dependencies].dev` with `pytest>=8.0.0`).
+- Use **uv** for dev workflow: `[dependency-groups] dev`, `[tool.uv] default-groups = ["dev"]`, and `uv.lock` committed when applicable.
+- Install: `uv sync` (or `pip install -e ".[dev]"` in minimal environments).
 - Console scripts in `[project.scripts]` pointing at thin entrypoints (`interface.py` or `*_mcp/server.py:main`).
 - Write **`PLAN.md`** before substantial features: goal, MVP boundary, explicit outs, vertical-slice tasks.
 - Write **`README.md`**: install, env table, run commands, credential/demo flags.
@@ -84,9 +87,50 @@ Dependency direction is **inward**:
 
 - When wrapping upstream guides or papers, include a **fidelity table** in README: what matches, what is shrunk, what is demo-only.
 
-## Tooling note
+## Quality gate (mandatory before commit/PR)
 
-This monorepo’s Python demos use **pytest only** in `pyproject.toml` (no ruff/mypy block in app roots). Adding ruff/mypy to a new standalone repo is a **recommended** improvement, not required to match demos here.
+From each Python **project root** (directory with its own `pyproject.toml`), run until **all four pass 100%**:
+
+1. `uv run pytest -n auto -x -vv`
+2. `uv run ruff format --check`
+3. `uv run ruff check`
+4. `uv run ty check`
+
+**Loop:** run all four → fix root causes → re-run all four from the start → repeat until green.
+
+**Dev dependencies** (in `[dependency-groups] dev` and `[project.optional-dependencies] dev`):
+
+- `pytest>=8.0.0`, `pytest-xdist>=3.6.0`, `ruff>=0.9.0`, `ty>=0.0.1a25`
+
+**Minimum `pyproject.toml` tooling** (adjust `known-first-party` / excludes):
+
+```toml
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-xdist>=3.6.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1a25",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["your_package"]
+```
+
+Add `[tool.ty.src] exclude = [...]` for vendored trees when needed.
+
+**No-weakening rules:** no skipping/deleting tests, no `xfail`, no blanket `# noqa` / `# type: ignore`, no loosening ruff/ty config or excluding app code to greenwash. Suppressions only for confirmed false positives or vendored code, with a one-line why comment.
 
 ## Checklist for a new feature
 
@@ -96,3 +140,4 @@ This monorepo’s Python demos use **pytest only** in `pyproject.toml` (no ruff/
 4. Wire interface layer last.
 5. Tests + smoke script.
 6. README env table and run instructions.
+7. Run the **four quality-gate commands** until 100% pass.

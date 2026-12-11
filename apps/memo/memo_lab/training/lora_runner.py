@@ -10,7 +10,12 @@ from pathlib import Path
 
 import torch
 
-from memo_lab.config import MEMORY_CHECKPOINT_DIR, allow_cpu_train, memory_model_name, tiny_mode_enabled
+from memo_lab.config import (
+    MEMORY_CHECKPOINT_DIR,
+    allow_cpu_train,
+    memory_model_name,
+    tiny_mode_enabled,
+)
 from memo_lab.upstream import APP_ROOT, SFT_DIR, assert_vendor_present
 
 

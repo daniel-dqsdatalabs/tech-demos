@@ -11,9 +11,9 @@ from typing import Any
 
 from fastmcp import FastMCP
 
-from legalone.config import get_settings
 from legalone import demo as demo_data
 from legalone import flows
+from legalone.config import get_settings
 from legalone.models import NeedsCredentials
 
 logging.basicConfig(

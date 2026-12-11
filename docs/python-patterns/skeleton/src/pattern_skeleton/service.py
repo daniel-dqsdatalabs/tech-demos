@@ -10,7 +10,9 @@ def demo_greet(name: str) -> GreetResult:
     return GreetResult(message=f"Hello, {name} (dry-run).", demo_mode=True)
 
 
-def greet(name: str, api_key: str | None = None, settings: Settings | None = None) -> GreetResult | NeedsApiKey:
+def greet(
+    name: str, api_key: str | None = None, settings: Settings | None = None
+) -> GreetResult | NeedsApiKey:
     cfg = settings or get_settings()
     if cfg.dry_run:
         return demo_greet(name)
