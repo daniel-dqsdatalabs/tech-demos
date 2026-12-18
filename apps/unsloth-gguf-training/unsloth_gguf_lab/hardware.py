@@ -24,7 +24,7 @@ class HardwareReport:
 
 def _torch_cuda_available() -> tuple[bool, str | None, float | None]:
     try:
-        import torch
+        import torch  # ty: ignore[import-not-found]  # optional [gpu] extra, guarded by ImportError
     except ImportError:
         return False, None, None
     if not torch.cuda.is_available():

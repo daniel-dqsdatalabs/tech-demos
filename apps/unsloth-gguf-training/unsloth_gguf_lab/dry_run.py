@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-from unsloth_gguf_lab.config import LabSettings, parse_offload_for_api, qwen_target_modules
-from unsloth_gguf_lab.dataset import load_eval_items, load_train_dataset
+from unsloth_gguf_lab.config import LabSettings, parse_offload_for_api
+from unsloth_gguf_lab.dataset import load_chat_dataset, load_eval_items, load_train_dataset
 from unsloth_gguf_lab.hardware import HardwareReport, detect_hardware
 from unsloth_gguf_lab.manifest import write_manifest
+from unsloth_gguf_lab.presets import (
+    DatasetFormat,
+    ModelPreset,
+    apply_preset_defaults,
+    resolve_preset,
+)
 
 
 def planned_load_kwargs(settings: LabSettings) -> dict[str, Any]:
@@ -26,22 +31,32 @@ def planned_load_kwargs(settings: LabSettings) -> dict[str, Any]:
     return kwargs
 
 
+def _count_dataset_rows(settings: LabSettings, preset: ModelPreset) -> int:
+    if preset.dataset_format is DatasetFormat.CHAT_MESSAGES:
+        return len(load_chat_dataset(settings.dataset_path))
+    return len(load_train_dataset(settings.dataset_path))
+
+
 def run_dry_train(settings: LabSettings, hw: HardwareReport | None = None) -> dict[str, Any]:
+    settings = apply_preset_defaults(settings)
+    preset = resolve_preset(settings)
     hw = hw or detect_hardware(force_dry_run=True)
-    ds = load_train_dataset(settings.dataset_path)
+    dataset_rows = _count_dataset_rows(settings, preset)
     out_dir = settings.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
     payload = {
         "mode": "dry_run",
         "phase": "train",
+        "preset": preset.key,
         "hardware": hw.__dict__,
-        "dataset_rows": len(ds),
+        "dataset_rows": dataset_rows,
         "dataset_path": str(settings.dataset_path),
+        "dataset_format": preset.dataset_format.value,
         "planned_from_pretrained": planned_load_kwargs(settings),
         "planned_get_peft_model": {
             "r": settings.lora_r,
-            "target_modules": qwen_target_modules(),
+            "target_modules": list(preset.target_modules),
             "lora_alpha": settings.lora_alpha,
             "lora_dropout": settings.lora_dropout,
             "bias": "none",
@@ -51,7 +66,12 @@ def run_dry_train(settings: LabSettings, hw: HardwareReport | None = None) -> di
         "planned_sft": {
             "max_steps": settings.train_steps,
             "per_device_train_batch_size": settings.per_device_train_batch_size,
-            "dataset_text_field": "text",
+            "gradient_accumulation_steps": settings.gradient_accumulation_steps,
+            "optim": preset.optim,
+            "weight_decay": preset.weight_decay,
+            "dataset_text_field": (
+                "text" if preset.dataset_format is DatasetFormat.INSTRUCTION_TEXT else None
+            ),
         },
         "message": (
             "Training skipped: no GPU / dry-run. On a CUDA box, install unsloth "
@@ -68,6 +88,7 @@ def run_dry_export(settings: LabSettings) -> dict[str, Any]:
     payload = {
         "mode": "dry_run",
         "phase": "export",
+        "preset": settings.preset,
         "planned_save_pretrained_gguf": {
             "save_method": "lora",
             "quantization_method": settings.export_quantization,

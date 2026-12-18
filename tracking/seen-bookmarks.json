@@ -33,6 +33,17 @@
       "filter": "python+ai",
       "status": "approved",
       "approved_at": "2026-12-11"
+    },
+    {
+      "id": "2133539182903754816",
+      "title": "Unsloth Qwen4 fine-tuning",
+      "url": "https://x.com/i/status/2133539182903754816",
+      "date": "2026-12-17T12:25:55.000Z",
+      "tech": "Unsloth Qwen4 GGUF fine-tuning",
+      "slug": "unsloth-gguf-training",
+      "filter": "python+ai",
+      "status": "approved",
+      "approved_at": "2026-12-18"
     }
   ],
   "skipped": [
