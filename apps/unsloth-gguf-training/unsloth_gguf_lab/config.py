@@ -4,19 +4,29 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Literal, Union
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATASET = APP_ROOT / "data" / "sample_finetune.jsonl"
+DEFAULT_MESSAGES_DATASET = APP_ROOT / "data" / "sample_messages.jsonl"
 DEFAULT_EVAL = APP_ROOT / "data" / "eval_questions.jsonl"
 DEFAULT_RUNS = APP_ROOT / ".runs"
 
 # Guide + HF: smallest notebook GGUF (Qwen3.5 4B Q4_K_M).
 DEFAULT_MODEL_REPO = "unsloth/Qwen3.5-4B-GGUF"
 DEFAULT_GGUF_FILE = "Qwen3.5-4B-Q4_K_M.gguf"
+
+# Qwen4 fine-tuning guide (https://unsloth.ai/docs/models/qwen4/train):
+# split GGUFs under unsloth/Qwen4-35B-A3B-GGUF, trainable from UD-IQ1_S to UD-Q4_K_XL.
+QWEN4_MODEL_REPO = "unsloth/Qwen4-35B-A3B-GGUF"
+QWEN4_QUANT_CHOICES = ("UD-IQ1_S", "UD-IQ2_XXS", "UD-Q2_K_XL", "UD-Q3_K_XL", "UD-Q4_K_XL")
+DEFAULT_QWEN4_QUANT = "UD-Q4_K_XL"
+
+PRESET_QWEN35 = "qwen3.5-4b-gguf"
+PRESET_QWEN4 = "qwen4-35b-gguf"
+PRESET_CHOICES = (PRESET_QWEN35, PRESET_QWEN4)
 
 LORA_QUANT_CHOICES = ("q8_0", "f16", "bf16", "f32")
 
@@ -30,6 +40,8 @@ class LabSettings(BaseSettings):
         extra="ignore",
     )
 
+    preset: str = Field(default=PRESET_QWEN35)
+    qwen4_quant: str = Field(default=DEFAULT_QWEN4_QUANT)
     model_name: str = Field(default=DEFAULT_MODEL_REPO)
     gguf_file: str = Field(default=DEFAULT_GGUF_FILE)
     max_seq_length: int = Field(default=1024)
@@ -51,6 +63,23 @@ class LabSettings(BaseSettings):
     dry_run: bool = Field(default=False)
     ui_port: int = Field(default=7862)
 
+    @field_validator("preset")
+    @classmethod
+    def _validate_preset(cls, value: str) -> str:
+        v = value.lower()
+        if v not in PRESET_CHOICES:
+            raise ValueError(f"preset must be one of {PRESET_CHOICES}")
+        return v
+
+    @field_validator("qwen4_quant")
+    @classmethod
+    def _validate_qwen4_quant(cls, value: str) -> str:
+        canonical = {c.lower(): c for c in QWEN4_QUANT_CHOICES}
+        v = canonical.get(value.lower())
+        if v is None:
+            raise ValueError(f"qwen4_quant must be one of {QWEN4_QUANT_CHOICES}")
+        return v
+
     @field_validator("export_quantization")
     @classmethod
     def _validate_quant(cls, value: str) -> str:
@@ -69,7 +98,7 @@ class LabSettings(BaseSettings):
         raise ValueError('offload_layers must be "auto" or a non-negative integer string')
 
 
-def parse_offload_for_api(offload: str) -> Union[int, str]:
+def parse_offload_for_api(offload: str) -> int | str:
     """Value passed to FastLanguageModel.from_pretrained(offload_layers=)."""
     if offload == "auto":
         return "auto"
@@ -77,7 +106,10 @@ def parse_offload_for_api(offload: str) -> Union[int, str]:
 
 
 def qwen_target_modules() -> list[str]:
-    """From Unsloth GGUF guide quickstart (Qwen4 / Qwen3.5 gated-delta-net layers)."""
+    """Qwen3.5 dense list from the GGUF guide quickstart (attention + MLP + gated-delta-net).
+
+    Qwen4 uses the narrower attention + GDN list in `presets.QWEN4_TARGET_MODULES`.
+    """
     return [
         "q_proj",
         "k_proj",

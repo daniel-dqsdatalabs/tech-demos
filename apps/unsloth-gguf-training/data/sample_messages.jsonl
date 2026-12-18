@@ -1,0 +1,12 @@
+{"messages":[{"role":"user","content":"Route to billing or shipping. I was charged twice."},{"role":"assistant","content":"billing"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. Where's my order?"},{"role":"assistant","content":"shipping"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. My invoice shows the wrong amount."},{"role":"assistant","content":"billing"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. The tracking number doesn't work."},{"role":"assistant","content":"shipping"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. I need a refund for a cancelled subscription."},{"role":"assistant","content":"billing"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. The package arrived damaged."},{"role":"assistant","content":"shipping"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. Why did my card get declined on renewal?"},{"role":"assistant","content":"billing"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. Can you change my delivery address?"},{"role":"assistant","content":"shipping"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. I was billed after I downgraded my plan."},{"role":"assistant","content":"billing"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. The courier says the parcel was returned."},{"role":"assistant","content":"shipping"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. I need a copy of last month's receipt."},{"role":"assistant","content":"billing"}]}
+{"messages":[{"role":"user","content":"Route to billing or shipping. My parcel never arrived."},{"role":"assistant","content":"shipping"}]}

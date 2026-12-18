@@ -7,7 +7,13 @@ import json
 import sys
 from pathlib import Path
 
-from unsloth_gguf_lab.config import LabSettings, ensure_output_dir, settings_from_env
+from unsloth_gguf_lab.config import (
+    PRESET_CHOICES,
+    QWEN4_QUANT_CHOICES,
+    LabSettings,
+    ensure_output_dir,
+    settings_from_env,
+)
 from unsloth_gguf_lab.eval_runner import resolve_base_gguf, resolve_lora_gguf, run_eval
 from unsloth_gguf_lab.export_module import run_export
 from unsloth_gguf_lab.hardware import detect_hardware
@@ -19,7 +25,11 @@ def _settings_from_args(ns: argparse.Namespace) -> LabSettings:
     base = settings_from_env()
     data = base.model_dump()
     for key, value in vars(ns).items():
-        if key in data and value is not None and key not in {"command", "prompt", "base_gguf", "lora_gguf"}:
+        if (
+            key in data
+            and value is not None
+            and key not in {"command", "prompt", "base_gguf", "lora_gguf"}
+        ):
             data[key] = value
     if getattr(ns, "dry_run", False):
         data["dry_run"] = True
@@ -27,6 +37,18 @@ def _settings_from_args(ns: argparse.Namespace) -> LabSettings:
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--preset",
+        dest="preset",
+        choices=list(PRESET_CHOICES),
+        help="Base model preset (default: qwen3.5-4b-gguf)",
+    )
+    p.add_argument(
+        "--qwen4-quant",
+        dest="qwen4_quant",
+        choices=list(QWEN4_QUANT_CHOICES),
+        help="Qwen4 GGUF quant (qwen4-35b-gguf preset only)",
+    )
     p.add_argument("--model-name", dest="model_name")
     p.add_argument("--gguf-file", dest="gguf_file")
     p.add_argument("--offload-layers", dest="offload_layers")

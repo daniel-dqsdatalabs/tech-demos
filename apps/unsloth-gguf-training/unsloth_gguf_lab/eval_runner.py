@@ -14,6 +14,7 @@ from unsloth_gguf_lab.hardware import detect_hardware
 from unsloth_gguf_lab.inference import ChatResult, chat_llama_cpp
 from unsloth_gguf_lab.manifest import write_manifest
 from unsloth_gguf_lab.metrics import summarize
+from unsloth_gguf_lab.presets import apply_preset_defaults
 
 
 def resolve_base_gguf(settings: LabSettings, override: Path | None = None) -> Path:
@@ -47,6 +48,7 @@ def run_eval(
     base_gguf: Path | None = None,
     lora_gguf: Path | None = None,
 ) -> dict[str, Any]:
+    settings = apply_preset_defaults(settings)
     hw = detect_hardware(force_dry_run=settings.dry_run)
     if hw.mode == "dry_run":
         return run_dry_eval(settings)

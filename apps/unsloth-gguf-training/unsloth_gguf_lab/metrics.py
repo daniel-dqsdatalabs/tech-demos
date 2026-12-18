@@ -47,8 +47,12 @@ def summarize(predictions: list[str], references: list[str], mode: str, note: st
         raise ValueError("predictions and references length mismatch")
     if not predictions:
         return EvalSummary(0, 0.0, 0.0, mode, note)
-    em = sum(exact_match(p, r) for p, r in zip(predictions, references)) / len(predictions)
-    f1 = sum(token_f1(p, r) for p, r in zip(predictions, references)) / len(predictions)
+    em = sum(exact_match(p, r) for p, r in zip(predictions, references, strict=True)) / len(
+        predictions
+    )
+    f1 = sum(token_f1(p, r) for p, r in zip(predictions, references, strict=True)) / len(
+        predictions
+    )
     return EvalSummary(
         n=len(predictions),
         exact_match_rate=round(em, 4),
