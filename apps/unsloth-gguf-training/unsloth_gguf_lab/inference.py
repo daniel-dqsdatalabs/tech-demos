@@ -14,11 +14,7 @@ class ChatResult:
 
 
 def _format_prompt(user_prompt: str) -> str:
-    return (
-        "### Instruction:\n"
-        f"{user_prompt.strip()}\n\n"
-        "### Response:\n"
-    )
+    return f"### Instruction:\n{user_prompt.strip()}\n\n### Response:\n"
 
 
 def chat_llama_cpp(
@@ -28,7 +24,9 @@ def chat_llama_cpp(
     max_tokens: int = 128,
 ) -> ChatResult:
     try:
-        from llama_cpp import Llama
+        from llama_cpp import (  # ty: ignore[import-not-found]  # optional [inference] extra
+            Llama,
+        )
     except ImportError as exc:
         return ChatResult(
             text="",

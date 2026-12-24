@@ -18,7 +18,10 @@ def main() -> int:
     report = run_eval(settings)
     print(json.dumps(report, indent=2))
     if report.get("mode") == "dry_run":
-        print("\n(dry-run: no inference metrics — set UNSLOTH_GGUF_BASE_GGUF_PATH on GPU box)", file=sys.stderr)
+        print(
+            "\n(dry-run: no inference metrics — set UNSLOTH_GGUF_BASE_GGUF_PATH on GPU box)",
+            file=sys.stderr,
+        )
     return 0
 
 

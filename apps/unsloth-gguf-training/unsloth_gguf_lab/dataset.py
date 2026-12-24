@@ -19,10 +19,7 @@ def _row_to_text(row: dict[str, Any]) -> str:
         user = f"{instruction}\n\n{inp}"
     else:
         user = instruction
-    return (
-        f"### Instruction:\n{user}\n\n"
-        f"### Response:\n{output}"
-    )
+    return f"### Instruction:\n{user}\n\n### Response:\n{output}"
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -40,6 +37,38 @@ def load_train_dataset(path: Path) -> Dataset:
     rows = load_jsonl(path)
     texts = [{"text": _row_to_text(r)} for r in rows]
     return Dataset.from_list(texts)
+
+
+def load_chat_dataset(path: Path) -> Dataset:
+    """HF Dataset with a `messages` column (one conversation per JSONL line)."""
+    rows = load_jsonl(path)
+    conversations = []
+    for row in rows:
+        messages = row.get("messages")
+        if not isinstance(messages, list) or not messages:
+            raise ValueError(f"Each line in {path} needs a non-empty 'messages' list")
+        conversations.append({"messages": messages})
+    return Dataset.from_list(conversations)
+
+
+def encode_chat_dataset(dataset: Dataset, tokenizer: Any, max_seq_length: int) -> Dataset:
+    """Tokenize conversations per the Qwen4 guide: chat template, drop over-length rows."""
+
+    def encode(row: dict[str, Any]) -> dict[str, list[int]]:
+        tokens = tokenizer.apply_chat_template(
+            row["messages"],
+            tokenize=True,
+            add_generation_prompt=False,
+            return_dict=True,
+            return_tensors="pt",
+        )
+        return {"input_ids": tokens["input_ids"][0].tolist()}
+
+    encoded = dataset.map(encode, remove_columns=dataset.column_names)
+    encoded = encoded.filter(lambda row: 0 < len(row["input_ids"]) <= max_seq_length)
+    if not len(encoded):
+        raise ValueError("No complete conversations fit. Check max_seq_length.")
+    return encoded
 
 
 def load_eval_items(path: Path) -> list[dict[str, str]]:
