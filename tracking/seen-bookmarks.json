@@ -44,6 +44,18 @@
       "filter": "python+ai",
       "status": "approved",
       "approved_at": "2026-12-18"
+    },
+    {
+      "id": "2135055079971684584",
+      "title": "webxtract: tiny 29 KB model to extract articles from messy HTML",
+      "url": "https://x.com/i/status/2135055079971684584",
+      "date": "2026-12-21T16:49:33.000Z",
+      "tech": "webxtract",
+      "slug": "webxtract-article-extractor",
+      "filter": "python+ai",
+      "status": "approved",
+      "proposed_at": "2026-12-24",
+      "approved_at": "2026-12-28"
     }
   ],
   "skipped": [
@@ -66,6 +78,17 @@
       "slug": "headroom-lab",
       "status": "skipped",
       "skipped_at": "2026-09-09"
+    },
+    {
+      "id": "2133593698151923881",
+      "title": "SmolSwarm-9B",
+      "url": "https://x.com/i/status/2133593698151923881",
+      "date": "2026-12-17T16:02:32.000Z",
+      "tech": "SmolSwarm-9B",
+      "slug": "smolswarm-9b",
+      "status": "skipped",
+      "skipped_at": "2026-12-22",
+      "source_note": "Approved, then Daniel cancelled the demo build on 2026-12-22."
     }
   ],
   "note": "Sticky monorepo tracking for X-bookmark tech demos."
