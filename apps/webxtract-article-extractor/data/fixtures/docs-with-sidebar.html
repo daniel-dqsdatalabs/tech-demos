@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Streaming extraction pipeline — Extractor Docs</title>
+  <meta name="description" content="Wire a streaming HTML extraction pipeline with checkpoints." />
+  <meta name="author" content="Sam Ortiz" />
+</head>
+<body>
+  <div class="docs-shell">
+    <nav class="docs-sidebar">
+      <h2>Extractor Docs</h2>
+      <ul>
+        <li><a href="/docs/intro">Introduction</a></li>
+        <li><a href="/docs/install">Install</a></li>
+        <li class="active"><a href="/docs/streaming">Streaming pipeline</a></li>
+        <li><a href="/docs/api">API reference</a></li>
+        <li><a href="/docs/faq">FAQ</a></li>
+      </ul>
+      <div class="version-switcher">v2.4 · v2.3 · v1.x</div>
+    </nav>
+
+    <main class="docs-content">
+      <header class="docs-header">
+        <p class="breadcrumbs">Guides / Pipelines / Streaming extraction</p>
+        <h1>Streaming extraction pipeline</h1>
+        <p class="meta">Maintainer: Sam Ortiz · Last updated: 2026-08-19</p>
+      </header>
+
+      <article>
+        <p>
+          A streaming pipeline keeps HTML pages on disk only long enough to extract
+          metadata and body text. This guide shows a minimal checkpointed flow that
+          survives worker restarts without re-downloading the whole crawl.
+        </p>
+        <h2>Design goals</h2>
+        <ul>
+          <li>Bound memory with a fixed in-flight window.</li>
+          <li>Record per-URL status before acknowledging the queue message.</li>
+          <li>Keep extractor choice (webxtract, trafilatura, …) behind one interface.</li>
+        </ul>
+        <h2>Minimal worker loop</h2>
+        <pre><code class="language-javascript">async function handle(page) {
+  const html = await readHtml(page.path)
+  const article = await extract(html, { url: page.url, formats: ['text', 'markdown'] })
+  await checkpoint(page.id, {
+    title: article.title,
+    words: article.wordCount,
+    isArticle: article.isArticle,
+  })
+}
+</code></pre>
+        <p>
+          Request Markdown only when you need structure. Text-only extraction is faster
+          and enough for indexing pipelines that ignore images and footnotes.<sup>1</sup>
+        </p>
+        <h2>Failure handling</h2>
+        <p>
+          Treat empty bodies as soft failures. Retry once after a fresh download; if the
+          second pass still returns no text, mark the URL as <code>non_article</code> and
+          move on. Do not invent placeholder content for dashboards.<sup>2</sup>
+        </p>
+        <h2>Footnotes</h2>
+        <ol class="footnotes">
+          <li id="fn1">Rich formats can select a different DOM region than text mode.</li>
+          <li id="fn2">Fabricated metrics hide crawler regressions and waste review time.</li>
+        </ol>
+      </article>
+
+      <footer class="docs-pager">
+        <a href="/docs/install">← Install</a>
+        <a href="/docs/api">API reference →</a>
+      </footer>
+    </main>
+
+    <aside class="toc">
+      <h3>On this page</h3>
+      <a href="#design-goals">Design goals</a>
+      <a href="#minimal-worker-loop">Minimal worker loop</a>
+      <a href="#failure-handling">Failure handling</a>
+    </aside>
+  </div>
+</body>
+</html>

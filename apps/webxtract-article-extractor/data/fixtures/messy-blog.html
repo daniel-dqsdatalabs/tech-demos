@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Why batching writes beat chatty crawlers — Batch Notes</title>
+  <meta name="description" content="How we cut crawler DB wait time by grouping article rows." />
+  <meta name="author" content="Avery Chen" />
+  <meta property="article:published_time" content="2026-05-04T09:15:00Z" />
+  <link rel="canonical" href="https://example.org/blog/batched-writes" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">Batch Notes</a>
+    <nav>
+      <a href="/pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+      <a href="/login">Sign in</a>
+    </nav>
+    <div class="promo-banner">Black Friday: 40% off Pro — limited seats!</div>
+  </header>
+
+  <aside class="left-rail">
+    <h3>Trending</h3>
+    <ul>
+      <li><a href="/blog/vector-indexes">Vector indexes at midnight</a></li>
+      <li><a href="/blog/cookie-consent">Cookie consent theater</a></li>
+    </ul>
+    <div class="ad-slot">AD: Buy more RAM</div>
+  </aside>
+
+  <main>
+    <article>
+      <h1>Why batching writes beat chatty crawlers</h1>
+      <div class="byline">
+        <a rel="author" href="/authors/avery-chen">Avery Chen</a>
+        <time datetime="2026-05-04">May 4, 2026</time>
+        <span class="reading-time">4 min read</span>
+      </div>
+      <p class="lede">
+        Our crawler used to write one row per request. Most of its time went into waiting
+        for the database to reply.
+      </p>
+      <p>
+        We grouped the rows into batches of <strong>100</strong>. Each worker could now
+        save a hundred articles in a single round trip. Latency dropped, lock contention
+        fell, and the ops dashboard finally stopped looking like a heart monitor.
+      </p>
+      <h2>What changed in practice</h2>
+      <p>
+        The first attempt buffered in memory without a flush deadline. A crashed worker
+        lost an entire window of URLs. We added a 250ms timer and a size cap so partial
+        batches still committed under load spikes.
+      </p>
+      <pre><code class="language-python">def flush(batch):
+    if not batch:
+        return
+    db.executemany(INSERT, batch)
+    batch.clear()
+</code></pre>
+      <p>
+        After shipping, p95 write wait fell from 180ms to 22ms on the news corpus.
+        Extraction quality stayed the same because we never mixed HTML cleanup into the
+        write path — that still happens offline.
+      </p>
+      <figure>
+        <img src="https://example.org/images/batch-chart.png" alt="Latency chart before and after batching" />
+        <figcaption>Write wait before vs after batching on 826 articles.</figcaption>
+      </figure>
+      <p>
+        If you are still issuing one INSERT per page, measure the wait first. The model
+        that extracts the article body is rarely the bottleneck — the chatty storage loop is.
+      </p>
+    </article>
+
+    <section class="related">
+      <h3>Related posts</h3>
+      <a href="/blog/queue-depths">Queue depths that lie</a>
+      <a href="/blog/html-noise">HTML noise is a feature</a>
+    </section>
+  </main>
+
+  <aside class="right-rail">
+    <div class="newsletter">
+      <h3>Subscribe</h3>
+      <form><input placeholder="you@example.com" /><button>Join</button></form>
+    </div>
+    <div class="ad-slot tall">AD: Serverless Postgres</div>
+  </aside>
+
+  <footer>
+    <p>© 2026 Batch Notes · Privacy · Terms · Careers</p>
+    <script>window.__TRACK__ = { page: "blog", id: 4412 };</script>
+  </footer>
+</body>
+</html>

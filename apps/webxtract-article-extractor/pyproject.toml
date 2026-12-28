@@ -1,0 +1,61 @@
+[project]
+name = "webxtract-article-extractor"
+version = "0.1.0"
+description = "Real webxtract (Node) vs trafilatura side-by-side article extraction demo"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "gradio>=5.0.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "trafilatura>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-xdist>=3.6.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1a25",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-xdist>=3.6.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1a25",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[project.scripts]
+webxtract-demo = "webxtract_lab.cli:main"
+webxtract-ui = "webxtract_lab.ui:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["webxtract_lab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".venv", "build", "dist", "node_runner/node_modules"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["webxtract_lab"]
+
+[tool.ty.src]
+exclude = ["node_runner/**"]

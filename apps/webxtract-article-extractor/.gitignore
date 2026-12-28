@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ty_cache/
+*.egg-info/
+dist/
+build/
+.env
+.runs/
+node_runner/node_modules/
+*.log
+.DS_Store
